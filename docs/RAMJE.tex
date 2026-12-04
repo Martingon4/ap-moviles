@@ -1,0 +1,303 @@
+% !TeX program = xelatex
+% En Overleaf, selecciona XeLaTeX. Si Arial no está instalada, carga estos
+% archivos de una copia autorizada: Arial.TTF, Arialbd.TTF, Ariali.TTF y Arialbi.TTF.
+\documentclass[11pt,letterpaper]{article}
+\usepackage{fontspec}
+\IfFileExists{Arial.TTF}{%
+  \setmainfont{Arial.TTF}[BoldFont=Arialbd.TTF,ItalicFont=Ariali.TTF,BoldItalicFont=Arialbi.TTF,Ligatures=TeX]%
+}{%
+  \IfFontExistsTF{Arial}{\setmainfont{Arial}}{\setmainfont{TeX Gyre Heros}}%
+}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{microtype}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{tabularx,array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{titlesec}
+\usepackage{graphicx}
+\graphicspath{{figuras/}{docs/figuras/}}
+\usepackage{tikz}
+\usetikzlibrary{babel}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+
+\definecolor{azul}{HTML}{003C9E}
+\hypersetup{pdftitle={RAMJE | Expediente técnico},pdfauthor={Coyopol Torres Betsie Janin, Hernández Luna Enrique y González Muñoz Martín}}
+\pagestyle{empty}
+\titleformat{\section}{\Large\color{azul}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\color{azul}}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.5ex plus .4ex minus .2ex}{0.9ex}
+\titlespacing*{\subsection}{0pt}{1.3ex plus .3ex minus .2ex}{0.65ex}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=*}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\arrayrulewidth}{0.4pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{{\normalfont #1}}
+\newcommand{\ruta}[1]{\nolinkurl{#1}}
+\newcommand{\figura}[1]{\par\smallskip{\small#1}\par}
+\tikzset{
+  entidad/.style={draw=black,align=left,text width=3.05cm,inner sep=7pt,font=\small}
+}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{0.2cm}
+\includegraphics[width=2.55cm,trim=3bp 5bp 4bp 3bp,clip]{escudo-buap.png}\par
+\vspace{0.55cm}
+{\Large Benemérita Universidad Autónoma de Puebla\par}
+\vspace{0.35cm}
+{\large Licenciatura en Ingeniería en Ciencias de la Computación\par}
+\vspace{0.6cm}
+{\fontsize{27}{32}\selectfont RAMJE\par}
+\vspace{0.55cm}
+\includegraphics[width=4.45cm,trim=2bp 2bp 4bp 2bp,clip]{referencia-riego.png}\par
+{\footnotesize Esquema de referencia del riego automático\par}
+\vspace{0.8cm}
+{\small Materia\par}
+{\fontsize{18}{23}\selectfont Desarrollo de Aplicaciones Móviles\par}
+\vspace{0.55cm}
+{\small Profesor\par}
+{\fontsize{21}{26}\selectfont José Fernando Contreras Monsalvo\par}
+\vspace{0.55cm}
+{\small Integrantes\par}
+{\fontsize{16}{21}\selectfont
+Coyopol Torres Betsie Janin\par
+Hernández Luna Enrique\par
+González Muñoz Martín\par}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\begingroup\small
+Contenido\enspace
+\hyperref[sec:requisitos]{Requerimientos} ·
+\hyperref[sec:arquitectura]{Arquitectura} ·
+\hyperref[sec:datos]{Datos y MQTT} ·
+\hyperref[sec:api]{Endpoints} ·
+\hyperref[sec:instalacion]{Manuales} ·
+\hyperref[sec:pruebas]{Pruebas} ·
+\hyperref[sec:referencias]{Referencias}\par
+\endgroup
+\section{Resumen ejecutivo}
+
+RAMJE permite supervisar la humedad de un cultivo pequeño y controlar su riego desde una aplicación Android. Una ESP32 o un simulador transmite lecturas y estado de la bomba mediante MQTT. El backend registra las mediciones en PostgreSQL, evalúa un umbral configurable y genera alertas por humedad baja. La aplicación consulta los datos por HTTP y permite enviar órdenes manuales de encendido y apagado.
+
+La solución combina Kotlin y Jetpack Compose en Android, servicios Node.js con Express, un broker Mosquitto y una base PostgreSQL administrada por Supabase. Además del flujo principal, incluye exportación CSV y gestión de avisos de humedad desde la app.
+
+\section{Problema, justificación y objetivos}
+
+\subsection{Planteamiento y justificación}
+
+En macetas, huertos domésticos y prácticas escolares, revisar la tierra y regar a mano dificulta conocer cuándo bajó la humedad y durante cuánto tiempo. Un historial permite observar la tendencia, mientras que un umbral configurable ayuda a decidir cuándo avisar o actuar. RAMJE permite ensayar estas decisiones con datos simulados y trasladar el mismo flujo a un prototipo físico.
+
+\subsection{Objetivo general}
+
+Implementar una solución IoT que adquiera, transmita, almacene y visualice mediciones de humedad y permita controlar el riego desde Android.
+
+\subsection{Objetivos específicos}
+
+\begin{itemize}
+\item Vincular cada ESP32 o instancia del simulador a un dispositivo registrado por UUID.
+\item Registrar mediciones y entregar el estado actual, historial y estadísticas por una API REST autenticada.
+\item Generar una alerta al cruzar el umbral de humedad baja y controlar la bomba en modo manual o automático.
+\item Validar las rutas públicas de la API y documentar la integración.
+\end{itemize}
+
+\subsection{Usuarios}
+
+El operador de un huerto pequeño consulta datos, ajusta el umbral y controla la bomba de sus dispositivos. El integrador configura la red, el broker y la base, carga el firmware y verifica la comunicación. El prototipo implementa cuentas de usuario con propiedad por dispositivo. La configuración técnica se realiza fuera de la app.
+
+\Needspace{13\baselineskip}
+\section{Requerimientos}\label{sec:requisitos}
+
+\begin{tabularx}{\textwidth}{|L{1.2cm}|Y|}
+\hline
+\rowcolor{black!8}
+ID & Requerimiento funcional \\ \hline
+RF01 & Registrar usuarios e iniciar sesión. \\ \hline
+RF02 & Registrar, consultar y configurar dispositivos. \\ \hline
+RF03 & Recibir lecturas de la ESP32 o del simulador por MQTT. \\ \hline
+RF04 & Guardar mediciones en PostgreSQL. \\ \hline
+RF05 & Consultar la medición actual y el historial. \\ \hline
+RF06 & Mostrar gráficas y estadísticas de humedad. \\ \hline
+RF07 & Configurar el umbral de humedad y el modo automático. \\ \hline
+RF08 & Generar alertas cuando la humedad baja del umbral. \\ \hline
+RF09 & Enviar órdenes de encendido y apagado a la bomba. \\ \hline
+RF10 & Mostrar si el dispositivo está en línea. \\ \hline
+\end{tabularx}
+
+Funciones adicionales. Exportar mediciones en CSV y marcar alertas como leídas.
+
+\Needspace{11\baselineskip}
+\subsection{Requerimientos no funcionales}
+
+\begin{tabularx}{\textwidth}{|L{3.55cm}|Y|}
+\hline
+\rowcolor{black!8}
+Característica & Criterio \\ \hline
+Usabilidad & Mostrar el estado del dispositivo y avisos claros. \\ \hline
+Seguridad & Validar entradas y limitar el acceso al propietario mediante JWT. \\ \hline
+Disponibilidad & Informar fallos de conexión y apagar la bomba si la ESP32 los detecta. \\ \hline
+Rendimiento & Limitar el historial e indexar las mediciones por dispositivo y fecha. \\ \hline
+Mantenibilidad y escala & Separar responsabilidades por servicio e identificar dispositivos por UUID. \\ \hline
+Compatibilidad & Ejecutar la app en Android API 24 o posterior. \\ \hline
+Calidad & Probar las reglas de riego y los endpoints. \\ \hline
+\end{tabularx}
+
+\section{Arquitectura del sistema}\label{sec:arquitectura}
+
+RAMJE usa una arquitectura cliente-servidor con microservicios. Android, desarrollado con Kotlin y Jetpack Compose, consume una API REST mediante el gateway. El backend Node.js y Express separa autenticación, dispositivos, telemetría y alertas \cite{android}.
+
+El gateway recibe las solicitudes HTTP de Android y las dirige al servicio correspondiente. Autenticación emite el JWT. Dispositivos administra la configuración y publica las órdenes de la bomba. Telemetría recibe las mediciones y alertas registra los avisos generados por el sistema.
+
+Por ejemplo, cuando la ESP32 publica humedad en Mosquitto, telemetría guarda la lectura en PostgreSQL (Supabase). Android consulta ese dato a través del gateway. Al pulsar Apagar, la orden recorre el camino inverso: Android envía una solicitud al gateway, el servicio de dispositivos publica el comando por MQTT y la ESP32 reporta el nuevo estado \cite{supabase,mqtt}.
+
+% Inserta aquí tu diagrama de arquitectura.
+
+\Needspace{10\baselineskip}
+\section{Modelo de datos}\label{sec:datos}
+
+El esquema \ruta{backend/db/schema.sql} usa UUID para usuarios y dispositivos y enteros de identidad para mediciones y alertas.
+
+\begin{tabularx}{\textwidth}{|L{2.9cm}|L{4.7cm}|Y|}
+\hline
+\rowcolor{black!8}
+Entidad & Claves & Datos que conserva \\ \hline
+\code{usuarios} & \code{id} (UUID, PK), \code{email} único & Nombre, correo, hash de contraseña y fecha de alta. \\ \hline
+\code{devices} & \code{id} (UUID, PK), \code{user\_id} (FK) & Nombre, ubicación, umbral, modo, conexión, estado de bomba y última actividad. \\ \hline
+\code{mediciones} & \code{id} (bigint, PK), \code{device\_id} (FK) & Humedad decimal y fecha de captura. \\ \hline
+\code{alertas} & \code{id} (bigint, PK), \code{user\_id} y \code{device\_id} (FK) & Tipo, mensaje, valor, lectura y fecha. \\ \hline
+\end{tabularx}
+
+\Needspace{10\baselineskip}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[entidad] (u) at (0,0) {usuarios\\PK: id};
+\node[entidad] (d) at (7.4,0) {devices\\PK: id\\FK: user\_id};
+\node[entidad] (a) at (0,-2.65) {alertas\\PK: id\\FK: user\_id\\FK: device\_id};
+\node[entidad] (m) at (7.4,-2.65) {mediciones\\PK: id\\FK: device\_id};
+\draw (u.east) -- node[pos=.13,above,font=\footnotesize]{1}
+  node[pos=.87,above,font=\footnotesize]{0..N} (d.west);
+\draw (u.south) -- node[pos=.2,left,font=\footnotesize]{1}
+  node[pos=.8,left,font=\footnotesize]{0..N} (a.north);
+\draw (d.south) -- node[pos=.2,right,font=\footnotesize]{1}
+  node[pos=.8,right,font=\footnotesize]{0..N} (m.north);
+\draw (d.south west) -- node[pos=.14,above left,font=\footnotesize]{1}
+  node[pos=.86,below right,font=\footnotesize]{0..N} (a.north east);
+\end{tikzpicture}
+\figura{Figura 1. Claves y cardinalidades de RAMJE.}
+\end{center}
+
+Cada registro dependiente debe tener un padre. Un usuario puede tener cero o más dispositivos y alertas, y un dispositivo puede tener cero o más mediciones y alertas. Las claves foráneas aplican borrado en cascada.
+
+\Needspace{8\baselineskip}
+\section{Protocolo y flujo IoT}
+
+\begin{tabularx}{\textwidth}{|L{5.2cm}|L{3.65cm}|Y|}
+\hline
+\rowcolor{black!8}
+Tópico & Sentido & Contenido \\ \hline
+\ruta{riego/<id>/humedad} & Dispositivo a backend & JSON con \code{humedad} y \code{bomba}. \\ \hline
+\ruta{riego/<id>/status} & Dispositivo a backend & \code{online} o \code{offline}; mensaje retenido. \\ \hline
+\ruta{riego/<id>/cmd} & Backend a dispositivo & \code{ON} o \code{OFF}; publicación con QoS 1. \\ \hline
+\end{tabularx}
+
+La ESP32 publica humedad y estado de la bomba aproximadamente cada 3 s. El broker anuncia la desconexión mediante \emph{Last Will} \cite{mqtt}. El backend guarda la lectura y genera una alerta si la humedad baja del umbral. En automático, enciende por debajo del umbral y apaga al alcanzar el umbral más 10 puntos. El apagado manual pausa el modo automático.
+
+\clearpage
+\section{Endpoints en Postman}\label{sec:api}
+
+\begin{center}
+\includegraphics[width=\linewidth]{postman-gateway.png}
+\figura{Figura 2. GET /health · 200 OK.}
+\vspace{0.55cm}
+\includegraphics[width=\linewidth]{postman-login.png}
+\figura{Figura 3. POST /api/auth/login · 200 OK.}
+\end{center}
+
+\newpage
+\begin{center}
+\includegraphics[width=\linewidth]{postman-sesion.png}
+\figura{Figura 4. GET /api/auth/me · 200 OK.}
+\vspace{0.55cm}
+\includegraphics[width=\linewidth]{postman-dispositivos.png}
+\figura{Figura 5. GET /api/devices · 200 OK.}
+\end{center}
+
+\Needspace{13\baselineskip}
+\section{Manual de instalación, configuración y ejecución}\label{sec:instalacion}
+
+\subsection{Base de datos, broker y backend}
+
+Ejecuta \ruta{backend/db/schema.sql} en Supabase. En \ruta{backend/}, copia \ruta{.env.example} como \ruta{.env} y completa la URL y la clave secreta de Supabase. Genera por separado \code{JWT\_SECRET} e \code{INTERNAL\_KEY} con \code{openssl rand -hex 32}.
+
+Desde \ruta{backend/}, con Node.js 22 o posterior y Docker Compose, ejecuta los comandos en este orden.
+
+\code{docker compose up -d} inicia el broker Mosquitto.\par
+\code{npm ci} instala las versiones fijadas en \ruta{package-lock.json}.\par
+\code{npm start} inicia los cinco servicios.
+
+Comprueba el gateway con \code{curl} \ruta{http://localhost:3000/health}.
+
+\subsection{Android}
+
+Abre el proyecto en Android Studio con JDK 17 y SDK 35. En \ruta{app/build.gradle.kts}, apunta \code{BASE\_URL} a \ruta{http://IP_DE_LA_PC:3000/api/}. Si usas el emulador, usa \ruta{http://10.0.2.2:3000/api/}. Sincroniza Gradle y ejecuta \code{app}.
+
+\subsection{ESP32 o simulador}
+
+En Arduino IDE, instala el soporte de ESP32 y PubSubClient. Copia \ruta{config.example.h} como \ruta{config.h} y configura el Wi-Fi de 2.4 GHz, la IP del broker, el puerto 1883 y el UUID del dispositivo. Carga el sketch y abre el monitor serie a 115200.
+
+El sketch usa un sensor analógico en GPIO 34 y un relé activo en bajo en GPIO 13. El README describe la variante digital con MOSFET. Comprueba que el montaje coincida con el sketch antes de alimentar la bomba.
+
+Para usar el simulador, registra un dispositivo de prueba y ejecuta este comando desde el backend.
+\par\code{npm run simulador -{}- UUID\_DEL\_DISPOSITIVO}
+
+\Needspace{5\baselineskip}
+\section{Manual de usuario}
+
+\begin{enumerate}
+\item Acceso. Registra una cuenta con nombre, correo y contraseña o inicia sesión. El icono del ojo permite revisar lo escrito. Android conserva el correo y el JWT cifrados en el teléfono.
+\item Alta. Desde Dispositivos, pulsa el botón de agregar, escribe un nombre y guarda. Entra al detalle y copia el UUID para configurar el firmware o el simulador.
+\item Consultar. Abre el dispositivo y revisa su conexión, humedad actual, historial y estadísticas. La interfaz puede mostrar \emph{Sin lecturas} hasta que el backend reciba datos del UUID asociado.
+\item Configurar. Ajusta el umbral y el modo de riego y guarda. En modo automático, el backend evalúa cada nueva lectura.
+\item Controlar. Con el dispositivo en línea, pulsa Encender o Apagar. Revisa el mensaje de confirmación y el estado reportado. Después de un apagado manual, puedes reactivar el modo automático desde la configuración.
+\item Revisar avisos o exportar. Consulta Alertas y marca como leídos los avisos atendidos. Usa la acción de exportación en el detalle para compartir el CSV.
+\end{enumerate}
+
+\Needspace{9\baselineskip}
+\section{Pruebas y resultados}\label{sec:pruebas}
+
+\begin{tabularx}{\textwidth}{|L{3.5cm}|L{3.6cm}|Y|}
+\hline
+\rowcolor{black!8}
+Prueba & Tipo de evidencia & Resultado \\ \hline
+Reglas de riego & Pruebas de \ruta{backend/test/} & Pasaron seis casos de alerta, modo automático e histéresis. \\ \hline
+Contrato de API y control & Newman con los cinco servicios y dependencias simuladas & En la colección previa a la migración a YAML, pasaron 19 comprobaciones de sesión, dispositivos, mediciones, CSV, alertas y órdenes MQTT. \\ \hline
+Integración con montaje físico & Prueba por demostrar con sensor y bomba & Confirmar lectura, alerta y encendido/apagado físico en la demostración final. \\ \hline
+\end{tabularx}
+
+\section{Conclusiones, limitaciones y trabajo futuro}
+
+El proyecto implementa el recorrido desde la lectura por MQTT hasta su consulta por REST y el control remoto del riego. Las comprobaciones de API con dependencias simuladas muestran que los servicios intercambian datos y publican órdenes. La validación final del prototipo físico requiere observar el sensor y la bomba durante una prueba integrada.
+
+Limitaciones. El sensor físico requiere calibración y el montaje debe coincidir con las entradas y salidas del firmware cargado. El entorno de laboratorio usa HTTP y un broker MQTT de desarrollo. El estado de bomba corresponde a lo que el firmware reporta y carece de un sensor independiente de caudal. La alerta se consulta en la aplicación. El registro valida el formato del correo y carece de confirmación por enlace.
+
+Trabajo futuro. Añadir autenticación MQTT y TLS, incorporar confirmación del correo, verificar caudal o detectar ausencia de agua y documentar pruebas prolongadas con varios dispositivos y fallos de red.
+
+\phantomsection
+\label{sec:referencias}
+\begin{thebibliography}{9}
+\bibitem{android} Android Developers. \emph{ViewModel and State in Compose}. \href{https://developer.android.com/codelabs/basic-android-kotlin-compose-viewmodel-and-state}{Documentación oficial}.
+\bibitem{supabase} Supabase. \emph{Database}. \href{https://supabase.com/docs/guides/database/overview}{Documentación oficial}.
+\bibitem{mqtt} OASIS. \emph{MQTT Version 3.1.1}. \href{https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html}{Especificación oficial}.
+\bibitem{postman} Postman. \emph{Develop locally with Native Git}. \href{https://learning.postman.com/docs/use/native-git/develop-locally}{Documentación oficial}.
+\end{thebibliography}
+
+\end{document}
