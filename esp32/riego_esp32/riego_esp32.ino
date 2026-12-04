@@ -2,15 +2,15 @@
 #include <PubSubClient.h>
 #include "config.h"
 
-const int PIN_SENSOR = 34;  // AOUT en ADC1, compatible con Wi-Fi.
+const int PIN_SENSOR = 34;
 const int PIN_RELE = 13;
-const bool RELE_ACTIVO_EN_BAJO = true;  // LOW activa el relé.
+const bool RELE_ACTIVO_EN_BAJO = true;
 
 // Calibra en aire y en agua sin mojar la electrónica.
 const int VALOR_SECO = 3000;
 const int VALOR_MOJADO = 1200;
 
-const unsigned long BOMBA_MAX_MS = 60000;  // Límite de encendido continuo.
+const unsigned long BOMBA_MAX_MS = 60000;
 const unsigned long INTERVALO_LECTURA_MS = 3000;
 
 WiFiClient wifiClient;
