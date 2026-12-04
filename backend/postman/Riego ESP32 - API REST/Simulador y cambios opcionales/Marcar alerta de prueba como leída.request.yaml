@@ -1,0 +1,9 @@
+$kind: http-request
+url: "{{baseUrl}}/api/alertas/{{alertaId}}/leida"
+method: PATCH
+scripts:
+  - type: beforeRequest
+    code: if (!pm.environment.get('alertaId')) pm.execution.skipRequest();
+  - type: afterResponse
+    code: pm.test('Marca la alerta como leída', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().leida).to.equal(true); });
+order: 6000

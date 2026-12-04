@@ -1,0 +1,24 @@
+name: Riego ESP32 local
+values:
+  - key: baseUrl
+    value: 'http://localhost:3000'
+  - key: correo
+    value: ''
+  - key: contrasena
+    value: ''
+  - key: deviceId
+    value: ''
+  - key: nombreRegistro
+    value: ''
+  - key: permitirRegistro
+    value: 'false'
+  - key: permitirSimulador
+    value: 'false'
+  - key: testDeviceId
+    value: ''
+  - key: alertaId
+    value: ''
+  - key: confirmarBorrado
+    value: ''
+  - key: token
+    value: ''

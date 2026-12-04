@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/api/devices/{{testDeviceId}}"
+method: DELETE
+scripts:
+  - type: beforeRequest
+    code: const id = pm.environment.get('testDeviceId'); if (!id || pm.environment.get('confirmarBorrado') !== id) pm.execution.skipRequest();
+  - type: afterResponse
+    code: |-
+      pm.test('Borra el dispositivo de prueba', () => pm.response.to.have.status(204));
+      if (pm.response.code === 204) { pm.environment.unset('testDeviceId'); pm.environment.unset('confirmarBorrado'); }
+order: 7000

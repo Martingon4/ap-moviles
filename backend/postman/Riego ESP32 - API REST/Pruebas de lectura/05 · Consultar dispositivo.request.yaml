@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{baseUrl}}/api/devices/{{deviceId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: pm.test('Devuelve el UUID solicitado', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().id).to.equal(pm.environment.get('deviceId')); });
+order: 5000

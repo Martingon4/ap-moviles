@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: "{{registroJson}}"
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    code: "if (pm.environment.get('permitirRegistro') !== 'true') { pm.execution.skipRequest(); } else { pm.variables.set('registroJson', JSON.stringify({ nombre: pm.environment.get('nombreRegistro'), email: pm.environment.get('correo') || '', password: pm.environment.get('contrasena') || '' })); }"
+  - type: afterResponse
+    code: pm.test('Crea la cuenta', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().usuario.email).to.be.a('string'); });
+order: 1000

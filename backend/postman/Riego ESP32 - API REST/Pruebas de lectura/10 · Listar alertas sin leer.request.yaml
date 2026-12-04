@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{baseUrl}}/api/alertas?deviceId={{deviceId}}&leida=false"
+method: GET
+scripts:
+  - type: afterResponse
+    code: pm.test('Devuelve una lista de alertas', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.be.an('array'); });
+order: 10000

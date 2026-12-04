@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/devices/{{testDeviceId}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"umbral_humedad":45,"riego_auto":false}'
+scripts:
+  - type: beforeRequest
+    code: if (!pm.environment.get('testDeviceId')) pm.execution.skipRequest();
+  - type: afterResponse
+    code: pm.test('Guarda el nuevo umbral', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().umbral_humedad).to.equal(45); });
+order: 2000

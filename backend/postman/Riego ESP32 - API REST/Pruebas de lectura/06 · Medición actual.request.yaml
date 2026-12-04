@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{baseUrl}}/api/mediciones/actual?deviceId={{deviceId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: pm.test('Devuelve medición y estado', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.have.keys('medicion', 'online', 'bomba_encendida'); });
+order: 6000

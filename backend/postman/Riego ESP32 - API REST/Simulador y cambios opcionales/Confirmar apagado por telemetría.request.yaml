@@ -1,0 +1,9 @@
+$kind: http-request
+url: "{{baseUrl}}/api/mediciones/actual?deviceId={{testDeviceId}}"
+method: GET
+scripts:
+  - type: beforeRequest
+    code: if (!pm.environment.get('testDeviceId')) pm.execution.skipRequest();
+  - type: afterResponse
+    code: pm.test('El simulador reporta que la bomba está apagada', () => { pm.response.to.have.status(200); const datos = pm.response.json(); pm.expect(datos.online).to.equal(true); pm.expect(datos.bomba_encendida).to.equal(false); });
+order: 5000

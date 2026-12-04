@@ -1,0 +1,9 @@
+# Use this workspace to collaborate
+workspace:
+  id: 7f4846cc-caff-40ce-8438-06123db981f2
+
+localResources:
+  collections:
+    - ../backend/postman/Riego ESP32 - API REST
+  environments:
+    - ../backend/postman/Riego ESP32 local.environment.yaml

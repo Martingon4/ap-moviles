@@ -1,0 +1,9 @@
+$kind: http-request
+url: "{{baseUrl}}/api/devices"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: pm.test('Rechaza una solicitud sin token', () => pm.response.to.have.status(401));
+order: 11000

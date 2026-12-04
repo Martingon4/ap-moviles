@@ -1,0 +1,6 @@
+$kind: collection
+description: Usa solo un dispositivo dedicado al simulador. Envía primero Crear dispositivo, inicia el simulador con su UUID y abre las solicitudes una a una. La variable permitirSimulador debe valer true para enviar estas peticiones.
+scripts:
+  - type: http:beforeRequest
+    code: if (pm.environment.get('permitirSimulador') !== 'true') pm.execution.skipRequest();
+order: 3000

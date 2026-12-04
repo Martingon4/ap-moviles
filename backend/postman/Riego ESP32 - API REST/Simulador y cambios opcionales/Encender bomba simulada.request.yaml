@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/devices/{{testDeviceId}}/bomba"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"accion":"ON"}'
+scripts:
+  - type: beforeRequest
+    code: if (!pm.environment.get('testDeviceId')) pm.execution.skipRequest();
+  - type: afterResponse
+    code: pm.test('El backend acepta ON', () => pm.response.to.have.status(200));
+order: 3000

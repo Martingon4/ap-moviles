@@ -1,0 +1,9 @@
+$kind: http-request
+url: "{{baseUrl}}/health"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: pm.test('Gateway disponible', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().ok).to.equal(true); });
+order: 1000

@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{baseUrl}}/api/mediciones/estadisticas?deviceId={{deviceId}}&horas=24"
+method: GET
+scripts:
+  - type: afterResponse
+    code: pm.test('Devuelve estadísticas de 24 horas', () => { pm.response.to.have.status(200); const datos = pm.response.json(); pm.expect(datos.horas).to.equal(24); pm.expect(datos.total).to.be.a('number'); });
+order: 8000

@@ -1,0 +1,9 @@
+$kind: collection
+name: Riego ESP32 | API REST
+description: Solicitudes al gateway de Node.js. Importa el entorno Riego ESP32 local y rellena sus valores locales. Usa la carpeta Pruebas de lectura para una ejecución sin cambios. El control MQTT está reservado para un dispositivo de prueba con el simulador.
+auth:
+  - id: 802935fe-a29e-436d-8cd1-f01ce9235af8
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{token}}"

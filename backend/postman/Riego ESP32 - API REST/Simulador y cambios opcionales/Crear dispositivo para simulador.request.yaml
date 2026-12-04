@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/api/devices"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"nombre":"Postman - simulador","umbral_humedad":30,"riego_auto":false}'
+scripts:
+  - type: beforeRequest
+    code: if (pm.environment.get('testDeviceId')) pm.execution.skipRequest();
+  - type: afterResponse
+    code: |-
+      pm.test('Crea un dispositivo de prueba', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().id).to.be.a('string'); });
+      if (pm.response.code === 201) pm.environment.set('testDeviceId', pm.response.json().id);
+order: 1000
