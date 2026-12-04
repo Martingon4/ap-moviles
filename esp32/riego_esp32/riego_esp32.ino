@@ -1,35 +1,16 @@
-// Riego automático con ESP32
-// Lee el sensor capacitivo de humedad, publica la lectura por MQTT
-// y enciende o apaga la bomba (relé) cuando el backend lo ordena.
-//
-// Tópicos (los mismos que usa el simulador):
-//   riego/<ID>/humedad         -> {"humedad":45.5,"bomba":false}   (cada 3 s)
-//   riego/<ID>/status   -> "online" / "offline"             (retenido)
-//   riego/<ID>/cmd      <- "ON" / "OFF"                     (comando de la bomba)
-//
-// Librería necesaria: PubSubClient (Nick O'Leary), desde el Gestor de librerías.
-
 #include <WiFi.h>
 #include <PubSubClient.h>
 #include "config.h"
 
-// ---------- Pines ----------
-const int PIN_SENSOR = 34;  // AOUT del sensor. Usa un pin ADC1 (32-39): ADC2 no funciona con WiFi encendido
-const int PIN_RELE = 13;    // IN del módulo de relé
+const int PIN_SENSOR = 34;  // AOUT en ADC1, compatible con Wi-Fi.
+const int PIN_RELE = 13;
+const bool RELE_ACTIVO_EN_BAJO = true;  // LOW activa el relé.
 
-// La mayoría de los módulos de relé se activan con LOW. Si el tuyo se activa con HIGH, cambia a false.
-const bool RELE_ACTIVO_EN_BAJO = true;
-
-// ---------- Calibración del sensor ----------
-// Mira el "valor crudo" en el Monitor Serie:
-//   SECO   = sensor al aire
-//   MOJADO = sensor dentro de un vaso con agua (sin mojar la parte de arriba)
+// Calibra en aire y en agua sin mojar la electrónica.
 const int VALOR_SECO = 3000;
 const int VALOR_MOJADO = 1200;
 
-// ---------- Seguridad ----------
-// Si la bomba lleva encendida más de este tiempo, se apaga sola (por si se pierde la conexión).
-const unsigned long BOMBA_MAX_MS = 60000;
+const unsigned long BOMBA_MAX_MS = 60000;  // Límite de encendido continuo.
 const unsigned long INTERVALO_LECTURA_MS = 3000;
 
 WiFiClient wifiClient;
@@ -51,7 +32,6 @@ void setBomba(bool encender) {
   Serial.println(encender ? "Bomba ENCENDIDA" : "Bomba APAGADA");
 }
 
-// Llega un comando desde el backend
 void alRecibirMensaje(char* topic, byte* payload, unsigned int largo) {
   String comando;
   for (unsigned int i = 0; i < largo; i++) comando += (char)payload[i];
@@ -79,7 +59,7 @@ void conectarMQTT() {
   while (!mqtt.connected()) {
     Serial.print("Conectando a MQTT...");
     String clientId = String("esp32-") + DEVICE_ID;
-    // Last Will: si la ESP32 se apaga o pierde conexión, el broker publica "offline"
+    // El broker anuncia offline al perder la conexión.
     if (mqtt.connect(clientId.c_str(), topicStatus.c_str(), 1, true, "offline")) {
       Serial.println(" conectado");
       mqtt.publish(topicStatus.c_str(), "online", true);
@@ -93,7 +73,6 @@ void conectarMQTT() {
 }
 
 float leerHumedad() {
-  // Promedio de 10 lecturas para quitar ruido
   long suma = 0;
   for (int i = 0; i < 10; i++) {
     suma += analogRead(PIN_SENSOR);
@@ -115,7 +94,7 @@ float leerHumedad() {
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_RELE, OUTPUT);
-  setBomba(false);  // arranca siempre con la bomba apagada
+  setBomba(false);
 
   conectarWiFi();
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
@@ -124,7 +103,6 @@ void setup() {
 
 void loop() {
   if (WiFi.status() != WL_CONNECTED || !mqtt.connected()) {
-    // Sin conexión nadie puede apagarla: por seguridad se apaga
     if (bombaEncendida) setBomba(false);
     conectarWiFi();
     conectarMQTT();
