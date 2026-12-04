@@ -115,17 +115,6 @@ fun Login(vm: vRiego, alEntrar: () -> Unit) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    val colorGota = MaterialTheme.colorScheme.onPrimary
-                    Canvas(Modifier.size(32.dp)) {
-                        val gota = Path().apply {
-                            moveTo(size.width * .5f, 0f)
-                            cubicTo(size.width * .63f, size.height * .20f, size.width * .91f, size.height * .48f, size.width * .91f, size.height * .65f)
-                            cubicTo(size.width * .91f, size.height, size.width * .09f, size.height * 1.16f, size.width * .09f, size.height * .65f)
-                            cubicTo(size.width * .09f, size.height * .48f, size.width * .37f, size.height * .20f, size.width * .5f, 0f)
-                            close()
-                        }
-                        drawPath(gota, colorGota)
-                    }
                     Text("Riego ESP32", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
                     Text("Monitorea la humedad y controla el riego", style = MaterialTheme.typography.bodyLarge)
                 }
