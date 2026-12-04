@@ -2,8 +2,6 @@
 
 RAMJE permite consultar la humedad del suelo y controlar una bomba de riego desde Android. La ESP32 o el simulador envía lecturas por MQTT a Mosquitto. Los microservicios de Node.js guardan las mediciones en PostgreSQL (Supabase) y las exponen a la app mediante una API REST.
 
-El [expediente técnico](docs/RAMJE.tex) describe la arquitectura, los requisitos, la instalación y las pruebas. El [proyecto LaTeX para Overleaf](docs/RAMJE-LaTeX.zip) incluye las figuras y capturas de Postman.
-
 ## Requerimientos funcionales
 
 | ID | Requerimiento |
@@ -59,5 +57,5 @@ npm start
 ## Pruebas y recursos
 
 - Ejecuta `npm test` desde `backend/` para comprobar las reglas de riego.
-- Consulta la [documentación de la API y la guía de Postman](backend/README.md). Las [capturas de Postman](docs/figuras/) muestran la comprobación del gateway, el inicio de sesión, la consulta de sesión y la lista de dispositivos.
+- Consulta la [documentación de la API y la guía de Postman](backend/README.md) para probar el gateway, el inicio de sesión y la lista de dispositivos.
 - Guarda las credenciales reales en `backend/.env` y `esp32/riego_esp32/config.h`. Para compartir la configuración, usa los archivos [`.env.example`](backend/.env.example) y [`config.example.h`](esp32/riego_esp32/config.example.h).
