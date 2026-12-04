@@ -1,0 +1,31 @@
+{
+  "name": "riego-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "auth": "node --env-file=.env services/auth/index.js",
+    "devices": "node --env-file=.env services/devices/index.js",
+    "telemetry": "node --env-file=.env services/telemetry/index.js",
+    "alerts": "node --env-file=.env services/alerts/index.js",
+    "gateway": "node --env-file=.env services/gateway/index.js",
+    "start": "concurrently -n auth,dev,tel,alr,gw \"npm:auth\" \"npm:devices\" \"npm:telemetry\" \"npm:alerts\" \"npm:gateway\"",
+    "simulador": "node --env-file=.env simulator/sensor.js",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^5.0.0",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^8.0.0",
+    "http-proxy-middleware": "^3.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mqtt": "^5.10.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}

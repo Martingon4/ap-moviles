@@ -1,0 +1,10 @@
+node_modules/
+.env
+*.log
+build/
+.gradle/
+local.properties
+.idea/
+*.iml
+app/build/
+esp32/riego_esp32/config.h
